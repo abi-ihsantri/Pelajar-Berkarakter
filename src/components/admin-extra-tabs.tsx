@@ -135,7 +135,7 @@ export function OrdersTab() {
 
 export function DataPembeliTab() {
   // TODO: Ganti URL di bawah dengan link Spreadsheet Data Pembeli Anda
-  const SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/ISI_ID_SPREADSHEET_ANDA/edit";
+  const SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1WpKGqy9ARtilUnpN7rOMf3t6ZdT_titIBj2Rmk6F5Eg/edit?gid=669501749#gid=669501749";
 
   return (
     <div className="space-y-4">
