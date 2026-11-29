@@ -1,4 +1,12 @@
 import { AnalyticsTab, ChatTab, OrdersTab, DataPembeliTab } from "@/components/admin-extra-tabs";
+import {
+  SummaryTab,
+  ContentsTab,
+  ProductsTab,
+  QuizzesTab,
+  QuotesTab,
+  SponsorsTab,
+} from "@/components/admin-catalog-tabs";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ADMIN_EMAIL, useAdminStore } from "@/lib/admin-store";
@@ -10,6 +18,11 @@ export const Route = createFileRoute("/admin")({
 
 type Tab =
   | "ringkas"
+  | "konten"
+  | "produk"
+  | "kuis"
+  | "quote"
+  | "sponsor"
   | "chat"
   | "analitik"
   | "transaksi"
@@ -22,7 +35,7 @@ function AdminPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState<Tab>("pembeli");
+  const [tab, setTab] = useState<Tab>("ringkas");
 
   useEffect(() => {
     void Promise.resolve(useAdminStore.persist.rehydrate()).finally(() => setReady(true));
@@ -114,11 +127,16 @@ function AdminPage() {
   }
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: "pembeli", label: "Data Pembeli" },
-    { id: "transaksi", label: "Transaksi" },
+    { id: "ringkas", label: "Ringkas" },
+    { id: "konten", label: "Konten" },
+    { id: "produk", label: "Produk" },
+    { id: "kuis", label: "Kuis" },
+    { id: "quote", label: "Kartu / Quote" },
+    { id: "sponsor", label: "Sponsor" },
     { id: "chat", label: "Chat Pengunjung" },
     { id: "analitik", label: "Analitik" },
-    { id: "ringkas", label: "Ringkas" },
+    { id: "transaksi", label: "Transaksi" },
+    { id: "pembeli", label: "Data Pembeli" },
   ];
 
   return (
@@ -128,7 +146,8 @@ function AdminPage() {
           <p className="text-sm font-semibold uppercase tracking-wide text-teal">Ruang Admin</p>
           <h1 className="mt-1 font-serif text-3xl font-bold text-navy">Kelola website</h1>
           <p className="mt-1 text-sm text-muted">
-            Masuk sebagai <strong>{ADMIN_EMAIL}</strong>.
+            Masuk sebagai <strong>{ADMIN_EMAIL}</strong>. Perubahan tersimpan di perangkat ini dan
+            langsung dipakai halaman publik di browser yang sama.
           </p>
         </div>
         <button
@@ -158,19 +177,16 @@ function AdminPage() {
       </div>
 
       <div className="mt-8">
-        {tab === "pembeli" && <DataPembeliTab />}
-        {tab === "transaksi" && <OrdersTab />}
+        {tab === "ringkas" && <SummaryTab />}
+        {tab === "konten" && <ContentsTab />}
+        {tab === "produk" && <ProductsTab />}
+        {tab === "kuis" && <QuizzesTab />}
+        {tab === "quote" && <QuotesTab />}
+        {tab === "sponsor" && <SponsorsTab />}
         {tab === "chat" && <ChatTab />}
         {tab === "analitik" && <AnalyticsTab />}
-        {tab === "ringkas" && (
-          <div className="rounded-2xl border border-line bg-card p-5">
-            <h2 className="font-serif text-lg font-bold text-navy">Ringkas</h2>
-            <p className="mt-2 text-sm text-muted">
-              Tab lain (Konten, Produk, Kuis, Quote, Sponsor) sementara disembunyikan karena file sedang dipulihkan.
-              Gunakan tab <strong>Data Pembeli</strong> untuk melihat data dari form pembayaran.
-            </p>
-          </div>
-        )}
+        {tab === "transaksi" && <OrdersTab />}
+        {tab === "pembeli" && <DataPembeliTab />}
       </div>
     </div>
   );
