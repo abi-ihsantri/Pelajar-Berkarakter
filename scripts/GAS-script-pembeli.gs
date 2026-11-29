@@ -5,7 +5,7 @@
  * - Mengirim email otomatis saat status jadi PAID
  */
 
-const SPREADSHEET_ID = "GANTI_DENGAN_ID_SPREADSHEET_ANDA";
+const SPREADSHEET_ID = "1WpKGqy9ARtilUnpN7rOMf3t6ZdT_titIBj2Rmk6F5Eg";
 const SHEET_NAME = "Pembeli";
 const MIDTRANS_SERVER_KEY = "";
 const SEND_EMAIL_ON_PAID = true;
