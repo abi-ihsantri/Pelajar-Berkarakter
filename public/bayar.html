@@ -231,7 +231,7 @@
         </div>
 
         <button type="submit" class="btn btn-primary" id="submitBtn">
-          <span id="btnText">Simpan Data &amp; Lanjut Bayar</span>
+          <span id="btnText">Simpan Data & Lanjut Bayar</span>
         </button>
       </form>
 
@@ -311,27 +311,25 @@
       showStatus("Sedang mengirim data...", "loading");
 
       try {
-        // Kirim sebagai form-urlencoded (paling kompatibel dengan Apps Script)
-        const body = new URLSearchParams();
-        body.append("nama", nama);
-        body.append("wa", wa);
-        body.append("email", email);
-        body.append("timestamp", new Date().toISOString());
+        // Apps Script mengharapkan JSON (lihat doPost → JSON.parse)
+        const payload = {
+          nama: nama,
+          wa: wa,
+          email: email,
+          timestamp: new Date().toISOString()
+        };
 
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
-          mode: "no-cors", // Apps Script sering butuh no-cors
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: body.toString(),
+          mode: "no-cors", // Apps Script redirect + CORS → pakai no-cors
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
         });
 
-        // Dengan no-cors kita tidak bisa baca response, anggap sukses jika tidak throw
+        // no-cors tidak bisa baca response body, tapi data biasanya sudah masuk
         showStatus("✅ Data berhasil disimpan! Silakan lanjut pembayaran.", "success");
         qrisArea.classList.add("visible");
         form.style.display = "none";
-
-        // Reset countdown kalau mau (opsional)
-        // localStorage.removeItem("pb_pay_deadline");
       } catch (err) {
         console.error(err);
         showStatus("Gagal mengirim data. Coba lagi atau hubungi admin via WhatsApp.", "error");
