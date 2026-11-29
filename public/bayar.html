@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pembayaran | Pelajar Berkarakter</title>
+  <meta name="description" content="Lengkapi data pembeli dan lanjut pembayaran QRIS Midtrans - Pelajar Berkarakter" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #1e3a5f;
+      --teal: #0d9488;
+      --coral: #f97316;
+      --soft: #f8f5f0;
+      --paper: #ffffff;
+      --line: #e5e0d8;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--soft);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .logo {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(30, 58, 95, 0.12);
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+    .card {
+      background: var(--paper);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 8px 30px rgba(30, 58, 95, 0.08);
+      border: 1px solid var(--line);
+    }
+    .countdown-box {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 1px solid #f59e0b;
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .countdown-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #92400e;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    #countdown {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #b45309;
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+    }
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+    .field {
+      margin-bottom: 18px;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: #fafaf9;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+      background: #fff;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--teal), #0f766e);
+      color: white;
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35);
+    }
+    .btn-primary:hover { box-shadow: 0 6px 18px rgba(13, 148, 136, 0.45); }
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--navy);
+      border: 1.5px solid var(--line);
+      margin-top: 12px;
+    }
+    .btn-secondary:hover { background: #f1efe9; }
+    .status {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .status.success {
+      display: block;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .status.error {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+    .status.loading {
+      display: block;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+    .qris-placeholder {
+      margin-top: 28px;
+      padding: 20px;
+      border: 2px dashed var(--line);
+      border-radius: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      display: none;
+    }
+    .qris-placeholder.visible { display: block; }
+    .qris-placeholder img {
+      max-width: 220px;
+      margin: 12px auto;
+      display: block;
+    }
+    .footer-note {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <img src="/images/logo-pb.jpeg" alt="Pelajar Berkarakter" class="logo" onerror="this.src='https://pelajarberkarakter.vercel.app/images/logo-pb.jpeg'" />
+      <h1>Data Pembeli</h1>
+      <p class="subtitle">Lengkapi data di bawah, lalu lanjut pembayaran</p>
+    </header>
+
+    <div class="card">
+      <div class="countdown-box">
+        <div class="countdown-label">Batas waktu pembayaran</div>
+        <div id="countdown">24:00:00</div>
+      </div>
+
+      <form id="buyerForm">
+        <div class="field">
+          <label for="nama">Nama Lengkap</label>
+          <input type="text" id="nama" name="nama" placeholder="Contoh: Budi Santoso" required autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="wa">Nomor WhatsApp</label>
+          <input type="tel" id="wa" name="wa" placeholder="08xxxxxxxxxx" required pattern="08[0-9]{8,13}" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="email@contoh.com" required autocomplete="email" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submitBtn">
+          <span id="btnText">Simpan Data &amp; Lanjut Bayar</span>
+        </button>
+      </form>
+
+      <div id="statusMsg" class="status"></div>
+
+      <div id="qrisArea" class="qris-placeholder">
+        <p><strong>QRIS Midtrans</strong></p>
+        <p style="margin-top:8px">Setelah akun Midtrans aktif, QR code pembayaran akan muncul di sini.</p>
+        <p style="margin-top:12px;font-size:0.85rem">Sementara ini data Anda sudah tersimpan. Tim kami akan menghubungi via WhatsApp.</p>
+      </div>
+
+      <a href="/" class="btn btn-secondary">← Kembali ke Beranda</a>
+    </div>
+
+    <p class="footer-note">
+      Data Anda aman dan hanya digunakan untuk keperluan pesanan Pelajar Berkarakter.
+    </p>
+  </div>
+
+  <script>
+    // === Konfigurasi ===
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzP2vXkyq3uOhdbUmvb4JSEXmHHOSveQWxq2v2SFFHr0VnA-Ir-HTc32k11vzkhhZSi/exec";
+    const COUNTDOWN_HOURS = 24;
+
+    // Countdown 24 jam (disimpan di localStorage supaya tetap jalan kalau refresh)
+    (function initCountdown() {
+      const key = "pb_pay_deadline";
+      let deadline = localStorage.getItem(key);
+      if (!deadline) {
+        deadline = Date.now() + COUNTDOWN_HOURS * 60 * 60 * 1000;
+        localStorage.setItem(key, deadline);
+      } else {
+        deadline = parseInt(deadline, 10);
+      }
+
+      const el = document.getElementById("countdown");
+      function tick() {
+        const remaining = Math.max(0, deadline - Date.now());
+        if (remaining === 0) {
+          el.textContent = "00:00:00";
+          el.style.color = "#dc2626";
+          return;
+        }
+        const h = Math.floor(remaining / 3600000);
+        const m = Math.floor((remaining % 3600000) / 60000);
+        const s = Math.floor((remaining % 60000) / 1000);
+        el.textContent =
+          String(h).padStart(2, "0") + ":" +
+          String(m).padStart(2, "0") + ":" +
+          String(s).padStart(2, "0");
+      }
+      tick();
+      setInterval(tick, 1000);
+    })();
+
+    // Form submit
+    const form = document.getElementById("buyerForm");
+    const statusMsg = document.getElementById("statusMsg");
+    const submitBtn = document.getElementById("submitBtn");
+    const btnText = document.getElementById("btnText");
+    const qrisArea = document.getElementById("qrisArea");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const nama = document.getElementById("nama").value.trim();
+      const wa = document.getElementById("wa").value.trim();
+      const email = document.getElementById("email").value.trim();
+
+      if (!nama || !wa || !email) {
+        showStatus("Mohon lengkapi semua data.", "error");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      btnText.innerHTML = '<span class="spinner"></span> Menyimpan...';
+      showStatus("Sedang mengirim data...", "loading");
+
+      try {
+        // Kirim sebagai form-urlencoded (paling kompatibel dengan Apps Script)
+        const body = new URLSearchParams();
+        body.append("nama", nama);
+        body.append("wa", wa);
+        body.append("email", email);
+        body.append("timestamp", new Date().toISOString());
+
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors", // Apps Script sering butuh no-cors
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: body.toString(),
+        });
+
+        // Dengan no-cors kita tidak bisa baca response, anggap sukses jika tidak throw
+        showStatus("✅ Data berhasil disimpan! Silakan lanjut pembayaran.", "success");
+        qrisArea.classList.add("visible");
+        form.style.display = "none";
+
+        // Reset countdown kalau mau (opsional)
+        // localStorage.removeItem("pb_pay_deadline");
+      } catch (err) {
+        console.error(err);
+        showStatus("Gagal mengirim data. Coba lagi atau hubungi admin via WhatsApp.", "error");
+        submitBtn.disabled = false;
+        btnText.textContent = "Simpan Data & Lanjut Bayar";
+      }
+    });
+
+    function showStatus(msg, type) {
+      statusMsg.textContent = msg;
+      statusMsg.className = "status " + type;
+    }
+  </script>
+</body>
+</html>
