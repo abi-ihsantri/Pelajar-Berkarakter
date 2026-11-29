@@ -6,6 +6,7 @@ export type Product = {
   priceIdr: number | null;
   externalUrl?: string;
   badge?: string;
+  imageUrl?: string;
 };
 
 export const CATEGORY_LABELS: Record<Product["category"], string> = {
