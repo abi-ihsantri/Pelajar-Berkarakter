@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tes Karakter Gratis TB-40 | Pelajar Berkarakter</title>
+<meta name="description" content="Tes karakter gratis TB-40: sepuluh pertanyaan, kurang dari dua menit. Kenali introvert atau ekstrovert, tingkat ego, dan kepribadian dominan beserta saran berinteraksi.">
+<meta name="theme-color" content="#0f4c81">
+<style>
+  :root {
+    --navy: #0f4c81; --teal: #0aa5a8; --gold: #f2b32a; --coral: #f26b5b;
+    --forest: #0e6b58; --cream: #fdf8ee; --ink: #12324d; --muted: #4f6478;
+    --line: #e8dfcb; --card: #ffffff; --soft: #e3f4f2; --sand: #f4eedf; --accent: #fdeec8;
+    --tb1: #7cc5b4; --tb2: #f08260; --tb3: #5590d2; --tb4: #e6b946; --tb5: #7373b9; --tb6: #9f85c5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--ink); line-height: 1.6;
+         font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1, h2, h3 { font-family: "Lora", Georgia, "Times New Roman", serif; color: var(--navy); line-height: 1.25; margin: 0; }
+  button { font: inherit; cursor: pointer; }
+  a { color: inherit; }
+  .wrap { max-width: 44rem; margin: 0 auto; padding: 0 1rem; }
+
+  header.top { background: var(--card); border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-top: .75rem; padding-bottom: .75rem; }
+  .brand { display: inline-flex; align-items: center; gap: .6rem; font-weight: 800; color: var(--navy); text-decoration: none; }
+  .brand img { width: 2.25rem; height: 2.25rem; border-radius: .6rem; object-fit: cover; }
+  .toplink { font-size: .9rem; font-weight: 700; color: var(--teal); text-decoration: none; }
+
+  .hero { padding: 2.25rem 0 1rem; }
+  .kicker { font-size: .8rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--forest); }
+  .hero h1 { font-size: 2rem; margin-top: .35rem; }
+  .hero p.lede { margin: .75rem 0 0; color: var(--muted); }
+  .note { margin-top: 1rem; border-radius: 1rem; background: rgba(255,255,255,.8); padding: .9rem 1rem; font-size: .875rem; color: var(--muted); }
+
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 1px 2px rgba(18,50,77,.06); margin: 1.5rem 0 2.5rem; }
+  .qhead { display: flex; align-items: center; justify-content: space-between; font-size: .875rem; font-weight: 700; color: var(--muted); margin-bottom: .9rem; }
+  .back { background: none; border: 0; color: var(--teal); font-weight: 700; padding: 0; }
+  .back[hidden] { display: none; }
+  .bar { height: .5rem; border-radius: 99px; background: var(--sand); overflow: hidden; margin-bottom: 1.4rem; }
+  .bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--tb1), var(--tb4), var(--tb2)); transition: width .25s; }
+  #qtext { font-size: 1.4rem; }
+  .opts { list-style: none; margin: 1.2rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .75rem; }
+  .opt { width: 100%; text-align: left; border: 2px solid var(--line); border-radius: 1rem; background: var(--cream); color: var(--ink); padding: 1rem 1.2rem; font-weight: 600; }
+  .opt:hover, .opt:focus-visible { border-color: var(--teal); background: var(--soft); outline: none; }
+
+  #result[hidden], #quiz[hidden] { display: none; }
+  #result { display: flex; flex-direction: column; gap: 1.1rem; margin: 1.5rem 0 2.5rem; }
+  .banner { background: var(--navy); color: #fff; border-radius: 1.5rem; padding: 2rem 1.25rem; text-align: center; }
+  .banner .eyebrow { font-size: .8rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0; }
+  .banner h2 { color: #fff; font-size: 2rem; margin-top: .5rem; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1rem; }
+  .chip { background: rgba(255,255,255,.15); border-radius: 99px; padding: .3rem .9rem; font-size: .85rem; font-weight: 700; }
+  ul.types { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1rem; }
+  .type { background: var(--card); border-radius: 1rem; border-left: 8px solid var(--c); padding: 1.1rem 1.2rem; }
+  .tag { display: inline-block; border-radius: 99px; padding: .2rem .8rem; font-size: .75rem; font-weight: 800; background: var(--c); color: var(--ink); }
+  .tag.light { color: #fff; }
+  .type p { margin: .7rem 0 0; }
+  .type .small { font-size: .9rem; }
+  .type .quote { font-family: "Lora", Georgia, serif; font-style: italic; font-size: .9rem; color: var(--muted); }
+  .type strong { color: var(--forest); }
+  .social { background: var(--soft); color: var(--forest); border-radius: 1rem; padding: 1.1rem 1.2rem; }
+  .social h3 { color: var(--forest); font-size: 1.15rem; }
+  .social p { margin: .3rem 0 0; font-size: .9rem; }
+
+  /* Ajakan Open House */
+  .cta { position: relative; overflow: hidden; background: linear-gradient(135deg, #fff7de, var(--accent)); border: 2px solid var(--gold); border-radius: 1.5rem; padding: 1.5rem 1.25rem; }
+  .cta .badge { display: inline-block; background: var(--coral); color: #fff; border-radius: 99px; padding: .25rem .85rem; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .cta h3 { font-size: 1.45rem; margin-top: .7rem; }
+  .cta p { margin: .75rem 0 0; }
+  .cta .flyer { display: block; width: 100%; max-width: 26rem; margin: 1rem auto 0; border-radius: 1rem; border: 1px solid var(--line); background: #fff; }
+  .cta .flyer[hidden] { display: none; }
+  .cta ul { margin: .9rem 0 0; padding-left: 1.2rem; }
+  .cta li { margin-top: .3rem; }
+  .btn-cta { display: flex; align-items: center; justify-content: center; text-align: center; margin-top: 1.2rem; min-height: 3.25rem; border-radius: 99px; background: var(--forest); color: #fff; font-weight: 800; text-decoration: none; padding: .8rem 1.25rem; box-shadow: 0 4px 0 #0a4d3f; }
+  .btn-cta:hover { background: #0b5a49; }
+  .cta .linkline { margin-top: .75rem; font-size: .85rem; color: var(--muted); text-align: center; word-break: break-all; }
+
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+  .again { background: none; border: 0; color: var(--teal); font-weight: 800; padding: 0; }
+  .fine { font-size: .75rem; color: var(--muted); margin: 0; }
+
+  footer { border-top: 1px solid var(--line); padding: 1.5rem 0 2.5rem; text-align: center; font-size: .8rem; color: var(--muted); }
+  @media (min-width: 640px) { .hero h1 { font-size: 2.5rem; } .panel { padding: 2rem; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://pelajarberkarakter.vercel.app/">
+      <img src="https://pelajarberkarakter.vercel.app/images/logo-pb.jpeg" alt="">
+      <span>PelajarBerkarakter</span>
+    </a>
+    <a class="toplink" href="https://pelajarberkarakter.vercel.app/">Beranda</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="kicker">TB-40 gratis</div>
+    <h1>Tes karakter singkat</h1>
+    <p class="lede">Sepuluh pertanyaan, kurang dari dua menit. Hasilnya: introvert atau ekstrovert, tingkat ego, dan kepribadian dominan beserta saran berinteraksi.</p>
+    <p class="note">Untuk anak, isi bersama pendamping sesuai kebiasaan sang anak. Ini gambaran kecenderungan, bukan diagnosis. Metode digagas Ust. Abdul Kholiq.</p>
+  </section>
+
+  <!-- TES -->
+  <section id="quiz" class="panel" aria-live="polite">
+    <div class="qhead">
+      <span id="qcount">Pertanyaan 1 dari 10</span>
+      <button type="button" class="back" id="backBtn" hidden>&larr; Kembali</button>
+    </div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progress"><div id="progressFill"></div></div>
+    <h2 id="qtext"></h2>
+    <ul class="opts" id="opts"></ul>
+  </section>
+
+  <!-- HASIL -->
+  <section id="result" hidden>
+    <div class="banner">
+      <p class="eyebrow">Hasil Anda</p>
+      <h2 id="rName"></h2>
+      <div class="chips"><span class="chip" id="rEgo"></span><span class="chip" id="rSocial"></span></div>
+    </div>
+
+    <ul class="types" id="rTypes"></ul>
+
+    <div class="social" id="rSocialBox">
+      <h3 id="rSocialName"></h3>
+      <p id="rSocialTrait"></p>
+    </div>
+
+    <!-- AJAKAN OPEN HOUSE (tampil setelah hasil tes) -->
+    <div class="cta" id="openHouse">
+      <span class="badge">Undangan Khusus Orang Tua</span>
+      <h3>Ini baru gambaran singkat. Peta karakter lengkap Ananda menunggu Ayah &amp; Bunda di Open House.</h3>
+      <p>Hasil di atas dibuat dari 10 pertanyaan saja. Untuk mengenali fitrah bakat Ananda secara utuh, mulai dari 40 sifat bakat, cara menegur, hingga cara memotivasi yang tepat, ada <strong>Tes Karakter TB-40 versi lengkap</strong>.</p>
+      <p><strong>Kesempatan mengikuti Tes Karakter TB-40 versi lengkap hanya diberikan kepada orang tua yang hadir di event Open House.</strong> Yuk hadir bersama, kenali Ananda lebih dalam, dan dampingi dengan cara yang tepat.</p>
+
+      <!-- Flyer: simpan gambar flyer di public/images/flyer-open-house.jpg. Jika file belum ada, gambar otomatis disembunyikan. -->
+      <img class="flyer" id="flyer" src="images/flyer-open-house.jpg" alt="Flyer event Open House" hidden>
+
+      <ul>
+        <li>Isi daftar kehadiran lewat tombol di bawah.</li>
+        <li>Hadir di event Open House sesuai jadwal pada flyer.</li>
+        <li>Dapatkan kesempatan Tes Karakter TB-40 versi lengkap.</li>
+      </ul>
+      <a class="btn-cta" href="https://bit.ly/DaftarEventSDA" target="_blank" rel="noopener">Isi Kehadiran Open House Sekarang</a>
+      <p class="linkline">Link pendaftaran: <a href="https://bit.ly/DaftarEventSDA" target="_blank" rel="noopener">https://bit.ly/DaftarEventSDA</a></p>
+    </div>
+
+    <div class="row">
+      <button type="button" class="again" id="againBtn">&#8635; Ulangi tes</button>
+      <a href="https://pelajarberkarakter.vercel.app/toko" style="font-weight:800;color:var(--navy)">Ingin laporan 40 sifat lengkap?</a>
+    </div>
+    <p class="fine" id="rFine"></p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Pelajar Berkarakter &middot; Mendidik dengan karakter, bertumbuh dengan makna.<br>Hasil tes adalah gambaran kecenderungan, bukan diagnosis.</div>
+</footer>
+
+<script>
+(function () {
+  // ---------- Data (disalin dari tb40.ts / tb40.json) ----------
+  var TYPE_ORDER = ["ti", "te", "si", "se", "ri", "re"];
+
+  var TYPE_META = {
+    ti: { name: "Bekerja Keras", ego: "Ego Tinggi",  social: "Introvert",  color: "var(--tb1)", light: false,
+          tip: "Beri target yang jelas dan tantangan bertahap. Hargai usahanya, bukan hanya hasilnya." },
+    te: { name: "Mempengaruhi",  ego: "Ego Tinggi",  social: "Ekstrovert", color: "var(--tb2)", light: false,
+          tip: "Beri peran memimpin, dan latih juga untuk mendengarkan sebelum memutuskan." },
+    si: { name: "Berpikir",      ego: "Ego Sedang",  social: "Introvert",  color: "var(--tb3)", light: true,
+          tip: "Beri waktu berpikir dan alasan yang jelas. Jangan menganggap diamnya sebagai tanda setuju." },
+    se: { name: "Bekerjasama",   ego: "Ego Sedang",  social: "Ekstrovert", color: "var(--tb4)", light: false,
+          tip: "Beri tenggat dan pembagian peran yang jelas. Tanyakan keberatannya, karena ia mudah berkata iya." },
+    ri: { name: "Berperasaan",   ego: "Ego Rendah",  social: "Introvert",  color: "var(--tb5)", light: true,
+          tip: "Ciptakan suasana aman untuk bercerita. Tegur secara pribadi, bukan di depan orang." },
+    re: { name: "Melayani",      ego: "Ego Rendah",  social: "Ekstrovert", color: "var(--tb6)", light: false,
+          tip: "Akui kebaikannya secara terbuka, dan jangan biarkan ia terus dibebani." }
+  };
+
+  var GUIDE = {
+    ti: { trait: "Ananda gigih, tangguh, dan berusaha mencapai hasil terbaik. Ananda tenang, tidak banyak bicara, serta teguh pada tujuan dan harga dirinya.",
+          parent: ["Beri target yang jelas dan tantangan bertahap.", "Hargai usaha, bukan hanya hasil."],
+          sentence: "Ibu lihat kamu sudah berusaha sungguh-sungguh. Bagian mana yang ingin kamu perbaiki dulu?" },
+    te: { trait: "Ananda berani tampil, suka mengatur dan memimpin, pandai bicara, senang berlomba, dan peka terhadap aturan yang dilanggar.",
+          parent: ["Beri peran memimpin di rumah, misalnya membagi tugas.", "Tetapkan batas yang jelas dan konsisten."],
+          sentence: "Kamu pandai memimpin. Bantu bagi tugas, tapi dengarkan pendapat adikmu dulu ya." },
+    si: { trait: "Ananda suka merenung, cepat memahami, berbicara seperlunya, dan senang berpikir mendalam.",
+          parent: ["Beri waktu berpikir sebelum menjawab.", "Ajak diskusi dengan pertanyaan “mengapa” dan “bagaimana”."],
+          sentence: "Ibu tunggu, tidak perlu buru-buru. Ceritakan bagaimana kamu memikirkannya." },
+    se: { trait: "Ananda mudah bergaul, ceria, adil, senang bekerja sama, dan menghindari konflik.",
+          parent: ["Beri ruang untuk bersosialisasi dan kegiatan kelompok.", "Latih berani berkata “tidak” dan menyampaikan pendapat yang berbeda."],
+          sentence: "Kamu pandai membuat suasana enak. Selesaikan tugasmu dulu, lalu kita main bersama." },
+    ri: { trait: "Ananda peka, pemalu, sabar, dan sederhana. Ananda juga pandai menjaga diri serta menyimpan rahasia.",
+          parent: ["Ciptakan suasana aman untuk bercerita.", "Puji usaha kecilnya."],
+          sentence: "Kalau belum ingin cerita, tidak apa-apa. Ibu ada kapan pun kamu siap." },
+    re: { trait: "Ananda cenderung mengutamakan orang lain, bertanggung jawab, santun, dan penuh kasih.",
+          parent: ["Beri tanggung jawab yang sesuai usianya.", "Ajari membedakan membantu dan dimanfaatkan."],
+          sentence: "Terima kasih sudah membantu. Sekarang giliran kamu, apa yang kamu butuhkan?" }
+  };
+
+  var SOCIAL = {
+    Introvert:  { trait: "Energi Ananda pulih saat menyendiri; lebih nyaman dengan sedikit orang.", desc: "Tenaga pulih saat sendirian" },
+    Ekstrovert: { trait: "Energi Ananda bertambah saat bertemu orang lain, dan Ananda senang berkegiatan bersama.", desc: "Tenaga pulih saat bersama orang" },
+    Ambivert:   { trait: "Ananda merasa nyaman saat bersama orang lain maupun saat menyendiri, bergantung pada situasi.", desc: "Nyaman sendiri maupun bersama banyak orang" }
+  };
+
+  var EGO_LABEL = { t: "Ego Tinggi", s: "Ego Sedang", r: "Ego Rendah" };
+
+  var QUESTIONS = [
+    { q: "Setelah acara ramai seharian, yang paling membuat saya segar kembali adalah…",
+      o: [["Waktu tenang sendirian", "i"], ["Mengobrol dan berkumpul dengan teman", "e"]] },
+    { q: "Saat punya masalah, saya biasanya…",
+      o: [["Memikirkannya sendiri dulu", "i"], ["Langsung bercerita ke orang lain", "e"]] },
+    { q: "Di tempat baru, saya lebih nyaman…",
+      o: [["Mengamati dulu dan berkenalan dengan sedikit orang", "i"], ["Cepat berbaur dengan banyak orang", "e"]] },
+    { q: "Akhir pekan yang ideal bagi saya…",
+      o: [["Di rumah atau tempat yang tenang", "i"], ["Keluar dan bertemu banyak orang", "e"]] },
+    { q: "Ketika ada tugas penting, saya mulai dengan…",
+      o: [["Langsung bergerak dan mengambil kendali", "t"], ["Memikirkan dulu langkah yang paling masuk akal", "s"], ["Memastikan semua orang nyaman dan terbantu", "r"]] },
+    { q: "Saat pendapat saya ditolak, saya cenderung…",
+      o: [["Berusaha meyakinkan agar pendapat saya dipakai", "t"], ["Menimbang apakah alasan mereka masuk akal", "s"], ["Merasa tersentuh dan memilih mengalah", "r"]] },
+    { q: "Agar bersemangat, saya paling membutuhkan…",
+      o: [["Tantangan dan pengakuan atas hasil kerja", "t"], ["Alasan dan penjelasan yang jelas", "s"], ["Kehangatan dan rasa dihargai", "r"]] },
+    { q: "Dalam kelompok, peran yang paling sering saya ambil…",
+      o: [["Memimpin dan memutuskan", "t"], ["Menganalisis dan memberi pertimbangan", "s"], ["Mendengarkan dan menjaga suasana", "r"]] },
+    { q: "Ketika orang lain berbuat salah, reaksi pertama saya…",
+      o: [["Langsung menegur agar segera diperbaiki", "t"], ["Mencari tahu penyebabnya dulu", "s"], ["Menjaga perasaannya agar tidak tersinggung", "r"]] },
+    { q: "Keputusan penting biasanya saya ambil berdasarkan…",
+      o: [["Kemauan dan keyakinan diri", "t"], ["Pertimbangan dan data", "s"], ["Perasaan dan kedekatan dengan orang yang terlibat", "r"]] }
+  ];
+
+  // ---------- Hitung hasil (sama dengan computeResult di aplikasi) ----------
+  function computeResult(answers) {
+    var count = { i: 0, e: 0, t: 0, s: 0, r: 0 };
+    answers.forEach(function (a) { count[a] += 1; });
+    var socialKeys = count.i > count.e ? ["i"] : count.e > count.i ? ["e"] : ["i", "e"];
+    var max = Math.max(count.t, count.s, count.r);
+    var egos = ["t", "s", "r"].filter(function (k) { return count[k] === max; });
+    var keys = [];
+    egos.forEach(function (g) { socialKeys.forEach(function (x) { keys.push(g + x); }); });
+    var social = socialKeys.length === 2 ? "Ambivert" : socialKeys[0] === "i" ? "Introvert" : "Ekstrovert";
+    return { keys: keys, social: social, ego: egos.map(function (k) { return EGO_LABEL[k]; }).join(" ke ") };
+  }
+
+  // ---------- Tampilan ----------
+  var $ = function (id) { return document.getElementById(id); };
+  var step = 0, answers = [];
+
+  function renderQuestion() {
+    var item = QUESTIONS[step];
+    $("qcount").textContent = "Pertanyaan " + (step + 1) + " dari " + QUESTIONS.length;
+    $("backBtn").hidden = step === 0;
+    $("progress").setAttribute("aria-valuenow", step);
+    $("progressFill").style.width = (step / QUESTIONS.length * 100) + "%";
+    $("qtext").textContent = item.q;
+    var ul = $("opts");
+    ul.innerHTML = "";
+    item.o.forEach(function (opt) {
+      var li = document.createElement("li");
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt";
+      b.textContent = opt[0];
+      b.addEventListener("click", function () { choose(opt[1]); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+
+  function choose(key) {
+    answers = answers.slice(0, step).concat(key);
+    if (step + 1 === QUESTIONS.length) showResult(computeResult(answers));
+    else { step += 1; renderQuestion(); }
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function showResult(res) {
+    var primary = TYPE_META[res.keys[0]];
+    var names = res.keys.map(function (k) { return TYPE_META[k].name; });
+    $("rName").textContent = names.join(" & ");
+    $("rEgo").textContent = res.ego || primary.ego;
+    $("rSocial").textContent = res.social + " — " + SOCIAL[res.social].desc;
+
+    var list = $("rTypes");
+    list.innerHTML = "";
+    res.keys.forEach(function (k) {
+      var meta = TYPE_META[k], g = GUIDE[k];
+      var li = el("li", "type");
+      li.style.setProperty("--c", meta.color);
+      li.appendChild(el("span", "tag" + (meta.light ? " light" : ""), meta.name));
+      li.appendChild(el("p", "", g.trait));
+      var p = el("p", "small");
+      p.appendChild(el("strong", "", "Untuk orang tua: "));
+      p.appendChild(document.createTextNode(g.parent.join(" ")));
+      li.appendChild(p);
+      li.appendChild(el("p", "quote", "“" + g.sentence + "”"));
+      list.appendChild(li);
+    });
+
+    $("rSocialName").textContent = res.social;
+    $("rSocialTrait").textContent = SOCIAL[res.social].trait;
+    $("rFine").textContent = "Tipe yang tampil memakai kepribadian dominan pertama bila hasil seri. " + primary.tip;
+
+    $("quiz").hidden = true;
+    $("result").hidden = false;
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function reset() {
+    step = 0; answers = [];
+    $("result").hidden = true;
+    $("quiz").hidden = false;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  $("backBtn").addEventListener("click", function () { if (step > 0) { step -= 1; renderQuestion(); } });
+  $("againBtn").addEventListener("click", reset);
+
+  // Flyer hanya ditampilkan bila file gambarnya ada
+  var flyer = $("flyer");
+  flyer.addEventListener("load", function () { flyer.hidden = false; });
+  flyer.addEventListener("error", function () { flyer.hidden = true; });
+  if (flyer.complete && flyer.naturalWidth > 0) flyer.hidden = false;
+
+  renderQuestion();
+})();
+</script>
+</body>
+</html>
