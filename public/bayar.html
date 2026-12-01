@@ -124,6 +124,7 @@
       font-family: inherit;
       cursor: pointer;
       transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+      text-decoration: none;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary {
@@ -137,6 +138,13 @@
       cursor: not-allowed;
       transform: none;
     }
+    .btn-wa {
+      background: #25D366;
+      color: white;
+      box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35);
+      margin-top: 16px;
+    }
+    .btn-wa:hover { box-shadow: 0 6px 18px rgba(37, 211, 102, 0.45); }
     .btn-secondary {
       background: transparent;
       color: var(--navy);
@@ -238,9 +246,15 @@
       <div id="statusMsg" class="status"></div>
 
       <div id="qrisArea" class="qris-placeholder">
-        <p><strong>QRIS Midtrans</strong></p>
-        <p style="margin-top:8px">Setelah akun Midtrans aktif, QR code pembayaran akan muncul di sini.</p>
-        <p style="margin-top:12px;font-size:0.85rem">Sementara ini data Anda sudah tersimpan. Tim kami akan menghubungi via WhatsApp.</p>
+        <p><strong>Data berhasil disimpan!</strong></p>
+        <p style="margin-top:8px">Tim kami akan segera menghubungi Anda. Sementara itu, Anda bisa chat langsung via WhatsApp.</p>
+        
+        <a id="btnWa" href="#" target="_blank" rel="noopener" class="btn btn-wa">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+          </svg>
+          Chat via WhatsApp
+        </a>
       </div>
 
       <a href="/" class="btn btn-secondary">← Kembali ke Beranda</a>
@@ -253,7 +267,8 @@
 
   <script>
     // === Konfigurasi ===
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7EygOesr8BVnYqGdJNIH0qFrCU-aMIqd6nLywW6JZUY1RyE4rA7So27AJJmBTqL_Y/exec";
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyWATe0SHoU7edMJPWdVfS2L_HqHBHFLf2KrzI3jsYQFXfzk7Sm1QM7fvUemAdlEBG8/exec";
+    const WA_NUMBER = "6287771245600";
     const COUNTDOWN_HOURS = 24;
 
     // Countdown 24 jam (disimpan di localStorage supaya tetap jalan kalau refresh)
@@ -293,6 +308,7 @@
     const submitBtn = document.getElementById("submitBtn");
     const btnText = document.getElementById("btnText");
     const qrisArea = document.getElementById("qrisArea");
+    const btnWa = document.getElementById("btnWa");
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -311,7 +327,6 @@
       showStatus("Sedang mengirim data...", "loading");
 
       try {
-        // Apps Script mengharapkan JSON (lihat doPost → JSON.parse)
         const payload = {
           nama: nama,
           wa: wa,
@@ -319,15 +334,18 @@
           timestamp: new Date().toISOString()
         };
 
-        const res = await fetch(APPS_SCRIPT_URL, {
+        await fetch(APPS_SCRIPT_URL, {
           method: "POST",
-          mode: "no-cors", // Apps Script redirect + CORS → pakai no-cors
+          mode: "no-cors",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
 
-        // no-cors tidak bisa baca response body, tapi data biasanya sudah masuk
-        showStatus("✅ Data berhasil disimpan! Silakan lanjut pembayaran.", "success");
+        // Buat link WhatsApp dengan pesan siap kirim
+        const pesan = `Assalamu'alaikum, saya ${nama} sudah mengisi data di halaman bayar. Mohon dibantu proses selanjutnya.`;
+        btnWa.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(pesan)}`;
+
+        showStatus("✅ Data berhasil disimpan! Silakan chat admin via WhatsApp.", "success");
         qrisArea.classList.add("visible");
         form.style.display = "none";
       } catch (err) {
