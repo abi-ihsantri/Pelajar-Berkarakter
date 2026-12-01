@@ -1,8 +1,8 @@
 /**
  * Google Apps Script untuk Pelajar Berkarakter
- * - Menerima data form dari bayar.html (status PENDING) → kirim email konfirmasi
- * - Menerima webhook Midtrans (update status PAID / EXPIRED) → kirim email sukses
- * - Fungsi testEmail() untuk uji coba
+ * - Form submit (PENDING) → email konfirmasi + notifikasi admin
+ * - Webhook Midtrans (PAID) → email sukses + notifikasi admin
+ * - Email HTML + link WhatsApp bisa diklik dengan pesan otomatis
  *
  * Cara pakai:
  * 1. Copy seluruh kode ini ke Apps Script project kamu
@@ -12,10 +12,15 @@
 
 const SPREADSHEET_ID = "1WpKGqy9ARtilUnpN7rOMf3t6ZdT_titIBj2Rmk6F5Eg";
 const SHEET_NAME = "Pembeli";
-const MIDTRANS_SERVER_KEY = ""; // isi nanti kalau pakai signature verification
-const SEND_EMAIL_ON_PENDING = true;  // email konfirmasi saat form disubmit
-const SEND_EMAIL_ON_PAID = true;     // email sukses saat status PAID
+const MIDTRANS_SERVER_KEY = "";
+const SEND_EMAIL_ON_PENDING = true;
+const SEND_EMAIL_ON_PAID = true;
 const ADMIN_EMAIL = "pelajarkuberkarakter@gmail.com";
+
+// === Konfigurasi Produk & Kontak ===
+const DEFAULT_PRODUK = "Aplikasi BOS-Len (Belajar Online Super) Lengkap";
+const ADMIN_WA = "087771245600";           // tanpa strip, untuk link wa.me
+const ADMIN_WA_DISPLAY = "08-777-124-5600"; // tampilan di email
 
 function doPost(e) {
   try {
@@ -27,12 +32,9 @@ function doPost(e) {
       data = e.parameter || {};
     }
 
-    // Deteksi webhook Midtrans
     if (data.transaction_status || (data.order_id && data.signature_key)) {
       return handleMidtransNotification(data);
     }
-
-    // Data dari form bayar.html
     return handleBuyerForm(data);
   } catch (err) {
     return jsonResponse({ ok: false, error: err.toString() });
@@ -43,7 +45,7 @@ function doGet(e) {
   return jsonResponse({ ok: true, message: "Pelajar Berkarakter Apps Script aktif" });
 }
 
-/** Menyimpan data pembeli + kirim email konfirmasi PENDING */
+/** Form submit → simpan + email PENDING */
 function handleBuyerForm(data) {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   let sheet = ss.getSheetByName(SHEET_NAME);
@@ -57,7 +59,7 @@ function handleBuyerForm(data) {
   const nama = (data.nama || data.name || "").toString().trim();
   const wa = (data.wa || data.phone || "").toString().trim();
   const email = (data.email || "").toString().trim();
-  const produk = (data.produk || data.product || "Produk Digital").toString();
+  const produk = (data.produk || data.product || DEFAULT_PRODUK).toString();
 
   if (!nama || !wa || !email) {
     return jsonResponse({ ok: false, error: "Data tidak lengkap (nama, wa, email wajib)" });
@@ -65,37 +67,25 @@ function handleBuyerForm(data) {
 
   sheet.appendRow([timestamp, orderId, nama, wa, email, "PENDING", produk, ""]);
 
-  // Kirim email konfirmasi segera setelah form disubmit
   if (SEND_EMAIL_ON_PENDING) {
-    sendPendingEmail({
-      orderId: orderId,
-      nama: nama,
-      wa: wa,
-      email: email,
-      produk: produk
-    });
+    sendPendingEmail({ orderId, nama, wa, email, produk });
   }
 
   return jsonResponse({ ok: true, order_id: orderId, message: "Data tersimpan & email konfirmasi dikirim" });
 }
 
-/** Update status dari Midtrans + kirim email PAID */
+/** Webhook Midtrans → update status + email PAID */
 function handleMidtransNotification(notif) {
   const orderId = notif.order_id;
   const trxStatus = (notif.transaction_status || "").toLowerCase();
 
   let newStatus = "PENDING";
-  if (trxStatus === "settlement" || trxStatus === "capture") {
-    newStatus = "PAID";
-  } else if (trxStatus === "expire" || trxStatus === "deny" || trxStatus === "cancel") {
-    newStatus = "EXPIRED";
-  }
+  if (trxStatus === "settlement" || trxStatus === "capture") newStatus = "PAID";
+  else if (trxStatus === "expire" || trxStatus === "deny" || trxStatus === "cancel") newStatus = "EXPIRED";
 
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   const sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) {
-    return jsonResponse({ ok: false, error: "Sheet Pembeli tidak ditemukan" });
-  }
+  if (!sheet) return jsonResponse({ ok: false, error: "Sheet Pembeli tidak ditemukan" });
 
   const data = sheet.getDataRange().getValues();
   let foundRow = -1;
@@ -110,65 +100,65 @@ function handleMidtransNotification(notif) {
   }
 
   if (foundRow === -1) {
-    // Order belum ada di sheet → catat saja
-    sheet.appendRow([
-      new Date().toISOString(),
-      orderId,
-      "",
-      "",
-      "",
-      newStatus,
-      "",
-      "Dari webhook Midtrans"
-    ]);
+    sheet.appendRow([new Date().toISOString(), orderId, "", "", "", newStatus, "", "Dari webhook Midtrans"]);
   } else {
-    // Update status
     sheet.getRange(foundRow, 6).setValue(newStatus);
-
-    // Optional: isi kolom Paid At kalau ada (kolom I di sheet lama)
-    // sheet.getRange(foundRow, 9).setValue(new Date().toISOString());
   }
 
-  // Kirim email sukses hanya jika status jadi PAID dan data pembeli ada
   if (newStatus === "PAID" && SEND_EMAIL_ON_PAID && rowData) {
     sendPaidEmail({
       orderId: orderId,
       nama: rowData[2],
       wa: rowData[3],
       email: rowData[4],
-      produk: rowData[6] || "Produk Digital"
+      produk: rowData[6] || DEFAULT_PRODUK
     });
   }
 
   return jsonResponse({ ok: true, status: newStatus });
 }
 
-/** Email konfirmasi saat form disubmit (status PENDING) */
+/** Buat link WhatsApp dengan pesan otomatis (CTA) */
+function makeWaLink(orderId) {
+  const text = encodeURIComponent(
+    "Assalamu'alaikum, saya ingin menanyakan pesanan Order ID: " + orderId
+  );
+  return "https://wa.me/62" + ADMIN_WA.substring(1) + "?text=" + text;
+}
+
+/** Email PENDING (HTML) */
 function sendPendingEmail(info) {
+  const waLink = makeWaLink(info.orderId);
   const subject = "Pesanan Diterima - " + info.orderId + " | Pelajar Berkarakter";
-  const body =
-    "Assalamu'alaikum " + info.nama + ",\n\n" +
-    "Terima kasih! Data pesanan Anda sudah kami terima.\n\n" +
-    "Order ID  : " + info.orderId + "\n" +
-    "Produk    : " + info.produk + "\n" +
-    "Status    : Menunggu Pembayaran\n\n" +
-    "Silakan selesaikan pembayaran dalam 24 jam.\n" +
-    "Setelah pembayaran berhasil, Anda akan menerima email konfirmasi berikutnya.\n\n" +
-    "Jika ada pertanyaan, hubungi kami via WhatsApp.\n\n" +
-    "Jazakumullahu khairan.\n" +
-    "Tim Pelajar Berkarakter\n" +
-    "https://pelajarberkarakter.vercel.app";
+
+  const html =
+    "<div style='font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#1e293b;'>" +
+    "<p>Assalamu'alaikum <b>" + info.nama + "</b>,</p>" +
+    "<p>Terima kasih! Data pesanan Anda sudah kami terima.</p>" +
+    "<table style='border-collapse:collapse;margin:16px 0;'>" +
+    "<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Order ID</td><td><b>" + info.orderId + "</b></td></tr>" +
+    "<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Produk</td><td>" + info.produk + "</td></tr>" +
+    "<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Status</td><td><b style='color:#d97706;'>Menunggu Pembayaran</b></td></tr>" +
+    "</table>" +
+    "<p>Silakan selesaikan pembayaran dalam <b>24 jam</b>.<br>" +
+    "Setelah pembayaran berhasil, Anda akan menerima email konfirmasi berikutnya.</p>" +
+    "<p>Jika ada pertanyaan, silakan hubungi kami via WhatsApp:<br>" +
+    "<a href='" + waLink + "' style='color:#0d9488;font-weight:bold;text-decoration:none;'>" + ADMIN_WA_DISPLAY + "</a></p>" +
+    "<p>Jazakumullahu khairan.<br>" +
+    "Tim Pelajar Berkarakter<br>" +
+    "<a href='https://pelajarberkarakter.vercel.app'>pelajarberkarakter.vercel.app</a></p>" +
+    "</div>";
 
   if (info.email) {
     MailApp.sendEmail({
       to: info.email,
       subject: subject,
-      body: body,
+      htmlBody: html,
       name: "Pelajar Berkarakter"
     });
   }
 
-  // Notifikasi ke admin
+  // Notifikasi admin (plain text cukup)
   if (ADMIN_EMAIL) {
     MailApp.sendEmail({
       to: ADMIN_EMAIL,
@@ -184,25 +174,33 @@ function sendPendingEmail(info) {
   }
 }
 
-/** Email sukses saat status jadi PAID */
+/** Email PAID (HTML) */
 function sendPaidEmail(info) {
+  const waLink = makeWaLink(info.orderId);
   const subject = "✅ Pembayaran Berhasil - " + info.orderId + " | Pelajar Berkarakter";
-  const body =
-    "Assalamu'alaikum " + info.nama + ",\n\n" +
-    "Alhamdulillah, pembayaran Anda telah kami terima.\n\n" +
-    "Order ID  : " + info.orderId + "\n" +
-    "Produk    : " + info.produk + "\n" +
-    "Status    : LUNAS\n\n" +
-    "Akses produk digital Anda akan segera dikirimkan.\n\n" +
-    "Jazakumullahu khairan.\n" +
-    "Tim Pelajar Berkarakter\n" +
-    "https://pelajarberkarakter.vercel.app";
+
+  const html =
+    "<div style='font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#1e293b;'>" +
+    "<p>Assalamu'alaikum <b>" + info.nama + "</b>,</p>" +
+    "<p>Alhamdulillah, pembayaran Anda telah kami terima.</p>" +
+    "<table style='border-collapse:collapse;margin:16px 0;'>" +
+    "<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Order ID</td><td><b>" + info.orderId + "</b></td></tr>" +
+    "<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Produk</td><td>" + info.produk + "</td></tr>" +
+    "<tr><td style='padding:4px 12px 4px 0;color:#64748b;'>Status</td><td><b style='color:#059669;'>LUNAS</b></td></tr>" +
+    "</table>" +
+    "<p>Akses aplikasi BOS-Len Anda akan segera dikirimkan via WA dan email kamu.</p>" +
+    "<p>Jika dalam 1×24 jam belum menerima akses, silakan hubungi kami via WhatsApp:<br>" +
+    "<a href='" + waLink + "' style='color:#0d9488;font-weight:bold;text-decoration:none;'>" + ADMIN_WA_DISPLAY + "</a></p>" +
+    "<p>Jazakumullahu khairan.<br>" +
+    "Tim Pelajar Berkarakter<br>" +
+    "<a href='https://pelajarberkarakter.vercel.app'>pelajarberkarakter.vercel.app</a></p>" +
+    "</div>";
 
   if (info.email) {
     MailApp.sendEmail({
       to: info.email,
       subject: subject,
-      body: body,
+      htmlBody: html,
       name: "Pelajar Berkarakter"
     });
   }
@@ -228,36 +226,30 @@ function jsonResponse(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-/**
- * ===================== FUNGSI TEST =====================
- * Jalankan dari editor Apps Script (pilih fungsi → Run)
- */
+/** ===================== FUNGSI TEST ===================== */
 
-/** Test email PENDING (konfirmasi pesanan) */
 function testPendingEmail() {
   sendPendingEmail({
     orderId: "PB-TEST-PENDING",
     nama: "Budi Santoso",
     wa: "081234567890",
-    email: ADMIN_EMAIL, // ganti ke email pribadi kalau mau tes ke inbox sendiri
-    produk: "Ebook Kenali Dulu"
+    email: ADMIN_EMAIL,
+    produk: DEFAULT_PRODUK
   });
-  Logger.log("testPendingEmail selesai. Cek inbox: " + ADMIN_EMAIL);
+  Logger.log("testPendingEmail selesai → cek inbox: " + ADMIN_EMAIL);
 }
 
-/** Test email PAID (pembayaran berhasil) */
 function testPaidEmail() {
   sendPaidEmail({
     orderId: "PB-TEST-PAID",
     nama: "Budi Santoso",
     wa: "081234567890",
     email: ADMIN_EMAIL,
-    produk: "Ebook Kenali Dulu"
+    produk: DEFAULT_PRODUK
   });
-  Logger.log("testPaidEmail selesai. Cek inbox: " + ADMIN_EMAIL);
+  Logger.log("testPaidEmail selesai → cek inbox: " + ADMIN_EMAIL);
 }
 
-/** Test keduanya sekaligus */
 function testAllEmails() {
   testPendingEmail();
   Utilities.sleep(2000);
