@@ -273,6 +273,7 @@
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwOVBnzyiwmzY8yAcibmseB35f4SYRHFoC0qZ9e5iJ2vhz8hfB8TwLge-jp6l-GAj7O/exec";
     const WA_NUMBER = "6287771245600";
     const COUNTDOWN_HOURS = 24;
+    const PRODUCT_NAME = "Aplikasi BOS-Len (Belajar Online Super) Lengkap";
 
     (function initCountdown() {
       const key = "pb_pay_deadline";
@@ -337,7 +338,7 @@
         wa: wa,
         whatsapp: wa,
         email: email,
-        produk: "Pembayaran via /bayar.html",
+        produk: PRODUCT_NAME,
         order_id: orderId,
         orderId: orderId,
         status: "PENDING",
@@ -354,8 +355,9 @@
 
         const pesan =
           "Assalamu'alaikum, saya " + nama +
-          " sudah mengisi data di halaman bayar.\nOrder: " + orderId +
-          "\nMohon dibantu proses selanjutnya.";
+          " ingin membeli: " + PRODUCT_NAME +
+          "\nOrder: " + orderId +
+          "\nMohon dibantu proses pembayaran.";
         btnWa.href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(pesan);
         btnWa.classList.add("visible");
         snapArea.classList.add("visible");
