@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pembayaran | Pelajar Berkarakter</title>
-  <meta name="description" content="Lengkapi data pembeli dan lanjut pembayaran QRIS Midtrans - Pelajar Berkarakter" />
+  <meta name="description" content="Lengkapi data pembeli dan lanjut pembayaran QRIS - Pelajar Berkarakter" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -199,22 +199,34 @@
     }
     #snapArea.visible { display: block; }
     #snapArea h3 {
-      font-size: 1rem;
+      font-size: 1.1rem;
       color: var(--navy);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+    }
+    #snapArea .harga {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 14px;
     }
     #snapArea p {
       font-size: 0.85rem;
       color: var(--muted);
       margin-bottom: 12px;
     }
-    .snap-placeholder {
-      background: #f1f5f9;
-      border: 2px dashed #cbd5e1;
+    .qris-img {
+      max-width: 260px;
+      width: 100%;
       border-radius: 12px;
-      padding: 28px 16px;
-      color: var(--muted);
-      font-size: 0.9rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      margin: 0 auto 14px;
+      display: block;
+    }
+    .instruksi {
+      font-size: 0.82rem;
+      color: #475569;
+      line-height: 1.5;
+      margin-top: 8px;
     }
   </style>
 </head>
@@ -255,12 +267,18 @@
       <a href="#" id="btnWa" class="btn btn-wa" target="_blank" rel="noopener">Chat Admin via WhatsApp</a>
 
       <div id="snapArea">
-        <h3>Pembayaran QRIS / Snap</h3>
-        <p>Scan QRIS atau pilih metode pembayaran di bawah.</p>
-        <div class="snap-placeholder" id="snapPlaceholder">
-          Midtrans masih dalam proses verifikasi.<br>
-          Slot pembayaran siap dipasang begitu akun aktif.
-        </div>
+        <h3>Pembayaran QRIS</h3>
+        <div class="harga">Rp 25.000</div>
+        <img 
+          src="https://drive.google.com/uc?export=view&id=1Yb3LH3UkowoAgoL4aHrZw_31GgcKcTjQ" 
+          alt="QRIS Pelajar Berkarakter" 
+          class="qris-img"
+        />
+        <p>Scan QRIS di atas menggunakan aplikasi e-wallet / mobile banking<br>(DANA, GoPay, OVO, ShopeePay, Bank, dll)</p>
+        <p class="instruksi">
+          Setelah berhasil bayar, tekan tombol <b>Chat Admin via WhatsApp</b> di atas<br>
+          dan kirimkan bukti transfer + Order ID kamu.
+        </p>
       </div>
 
       <a href="/" class="btn btn-outline">← Kembali ke Beranda</a>
