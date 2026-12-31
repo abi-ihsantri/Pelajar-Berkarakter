@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Pembeli | Pelajar Berkarakter</title>
+  <meta name="description" content="Lengkapi data pembeli - Pelajar Berkarakter" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #1e3a5f;
+      --teal: #0d9488;
+      --coral: #f97316;
+      --soft: #f8f5f0;
+      --paper: #ffffff;
+      --line: #e5e0d8;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--soft);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .logo {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(30, 58, 95, 0.12);
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+    .card {
+      background: var(--paper);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 8px 30px rgba(30, 58, 95, 0.08);
+      border: 1px solid var(--line);
+    }
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+    .field {
+      margin-bottom: 18px;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+    input::placeholder { color: #94a3b8; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--teal);
+      color: white;
+      margin-top: 8px;
+    }
+    .btn-primary:hover { background: #0f766e; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--line);
+      color: var(--navy);
+      margin-top: 12px;
+      text-decoration: none;
+      text-align: center;
+    }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-wa {
+      background: #25d366;
+      color: white;
+      margin-top: 12px;
+      text-decoration: none;
+      text-align: center;
+      display: none;
+    }
+    .btn-wa.visible { display: block; }
+    .status {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .status.success {
+      display: block;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+    .status.error {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+    .status.loading {
+      display: block;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0c4a6e;
+    }
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .note {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <img src="/images/logo-pb.jpeg" alt="Pelajar Berkarakter" class="logo" width="72" height="72" />
+      <h1>Data Pembeli</h1>
+      <p class="subtitle">Lengkapi data di bawah untuk melanjutkan pesanan</p>
+    </header>
+
+    <div class="card">
+      <form id="buyerForm" autocomplete="on">
+        <div class="field">
+          <label for="nama">Nama Lengkap</label>
+          <input type="text" id="nama" name="nama" placeholder="Contoh: Budi Santoso" required maxlength="80" />
+        </div>
+        <div class="field">
+          <label for="wa">Nomor WhatsApp</label>
+          <input type="tel" id="wa" name="wa" placeholder="08xxxxxxxxxx" required inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="email@contoh.com" required maxlength="100" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="submitBtn">
+          <span id="btnText">Simpan Data</span>
+        </button>
+      </form>
+
+      <div id="statusMsg" class="status"></div>
+
+      <a href="#" id="btnWa" class="btn btn-wa" target="_blank" rel="noopener">Chat Admin via WhatsApp</a>
+
+      <a href="/" class="btn btn-outline">← Kembali ke Beranda</a>
+    </div>
+
+    <p class="note">Data Anda aman dan hanya digunakan untuk keperluan pesanan Pelajar Berkarakter.</p>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxveRG5leC6PT1-YuvO_eE5YkiinGDQKjuFQ7pO3wknZm4m9j9Nrhs79uibFfyoi4qI/exec";
+    const WA_NUMBER = "6287771245600";
+    const PRODUCT_NAME = "Aplikasi BOS-Len (Belajar Online Super) Lengkap";
+
+    const form = document.getElementById("buyerForm");
+    const statusMsg = document.getElementById("statusMsg");
+    const submitBtn = document.getElementById("submitBtn");
+    const btnText = document.getElementById("btnText");
+    const btnWa = document.getElementById("btnWa");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const nama = document.getElementById("nama").value.trim();
+      const waRaw = document.getElementById("wa").value.trim();
+      const wa = waRaw.replace(/\D/g, "");
+      const email = document.getElementById("email").value.trim();
+
+      if (!nama || !wa || !email) {
+        showStatus("Mohon lengkapi semua data.", "error");
+        return;
+      }
+      if (!/^08[0-9]{8,12}$/.test(wa)) {
+        showStatus("Nomor WA harus diawali 08 (10–14 digit).", "error");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      btnText.innerHTML = '<span class="spinner"></span> Menyimpan...';
+      showStatus("Sedang mengirim data...", "loading");
+
+      const orderId = "PB-" + Date.now().toString(36).toUpperCase();
+      const payload = {
+        nama: nama,
+        wa: wa,
+        whatsapp: wa,
+        email: email,
+        produk: PRODUCT_NAME,
+        order_id: orderId,
+        orderId: orderId,
+        status: "PENDING",
+        timestamp: new Date().toISOString()
+      };
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        const pesan =
+          "Assalamu'alaikum, saya " + nama +
+          " ingin membeli: " + PRODUCT_NAME +
+          "\nOrder: " + orderId +
+          "\nMohon dibantu proses selanjutnya.";
+        btnWa.href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(pesan);
+        btnWa.classList.add("visible");
+
+        showStatus("✅ Data berhasil disimpan! Silakan chat admin via WhatsApp untuk proses selanjutnya.", "success");
+        form.style.display = "none";
+      } catch (err) {
+        console.error(err);
+        showStatus("Gagal mengirim data. Coba lagi atau hubungi admin via WhatsApp.", "error");
+        submitBtn.disabled = false;
+        btnText.textContent = "Simpan Data";
+      }
+    });
+
+    function showStatus(msg, type) {
+      statusMsg.textContent = msg;
+      statusMsg.className = "status " + type;
+    }
+  </script>
+</body>
+</html>
